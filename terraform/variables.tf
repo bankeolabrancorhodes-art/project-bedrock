@@ -24,7 +24,7 @@ variable "use_emulator" {
 variable "github_repository" {
   description = "GitHub repository in owner/repository format"
   type        = string
-  default     = "OWNER/REPOSITORY"
+  default     = "bankeolabrancorhodes-art/project-bedrock"
 }
 
 variable "budget_alert_email" {
@@ -32,3 +32,4 @@ variable "budget_alert_email" {
   type        = string
   default     = "bankeolabrancorhodes@gmail.com"
 }
+
