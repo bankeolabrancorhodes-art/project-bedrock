@@ -7,14 +7,17 @@
 The solution deploys Google Online Boutique v0.10.7 on Amazon EKS in us-east-1.
 
 Core components:
-- Amazon VPC with public and private subnets across two Availability Zones.
-- Amazon EKS with managed worker nodes.
-- Amazon ECR for the 11 application service images.
+- Amazon VPC (10.0.0.0/16) with two public and two private subnets across two Availability Zones.
+- Amazon EKS managed node group using private subnets.
+- Amazon ECR with 11 application service repositories.
 - Amazon ElastiCache Redis for cart persistence.
 - AWS Secrets Manager for the Redis connection string.
-- AWS Load Balancer Controller and Application Load Balancer for ingress.
-- Prometheus and Grafana monitoring through kube-prometheus-stack.
+- AWS Load Balancer Controller using EKS Pod Identity.
+- Application Load Balancer for internet-facing ingress.
+- Prometheus and Grafana through kube-prometheus-stack.
 - GitHub Actions using AWS OIDC for CI/CD.
+
+All AWS resources use the Project tag `barakat-2026-capstone`.
 
 ## Prerequisites
 
@@ -25,32 +28,55 @@ Core components:
 - Helm.
 - Git.
 - Access to the GitHub repository and AWS resources.
+- An AWS account with sufficient permissions and available service quotas.
 
 ## Rehearsal on AWS Emulator
 
 The local AWS emulator is used to rehearse Terraform infrastructure configuration before deployment to real AWS.
 
 1. Start Docker Desktop.
-2. Start the assessment AWS emulator on port 9297.
-3. Use the emulator-specific Terraform variables and local state configuration.
-4. Run Terraform formatting, initialization, validation and planning.
-5. Apply the configuration twice and capture the required evidence.
-6. Do not use emulator results as proof of real AWS workload deployment.
+2. Build and start the assessment AWS emulator on port 9297 using `emulator/Dockerfile`.
+3. Configure the emulator credentials and certificate supplied by the emulator.
+4. Use `terraform/emulator.tfvars` and the local emulator backend override.
+5. Run Terraform formatting, initialization, validation and planning.
+6. Apply the configuration twice and capture the resulting evidence.
+7. Do not use emulator results as proof of real AWS workload deployment.
 
 Evidence:
 - `evidence/emulator-apply.txt`
+- `evidence/emulator-reapply.txt`
 - `evidence/emulator-replan.txt`
+
+The emulator may replace generated service endpoints between applies. Its state is local and is not the production S3 backend state.
 
 ## Deploy
 
-1. Create the encrypted S3 Terraform state bucket.
-2. Initialise the Terraform S3 backend.
-3. Review and apply the infrastructure configuration.
-4. Build and push all 11 AMD64 application images to ECR using the pinned source commit SHA.
-5. Configure the AWS Load Balancer Controller using EKS Pod Identity.
-6. Deploy Online Boutique with Helm and the external Redis connection.
-7. Apply the application ingress configuration.
-8. Install kube-prometheus-stack and verify the Grafana dashboard.
+1. Create the encrypted S3 Terraform state bucket and enable versioning.
+2. Initialise the S3 backend from the `terraform` directory:
+
+   `terraform init -reconfigure`
+
+3. Format and validate the Terraform configuration:
+
+   `terraform fmt -check -recursive`
+
+   `terraform validate`
+
+4. Review the infrastructure plan:
+
+   `terraform plan`
+
+5. Apply the reviewed configuration:
+
+   `terraform apply`
+
+6. Build and push all 11 AMD64 application images to ECR using the pinned source commit SHA. Run `build-images.ps1` from the repository root after the ECR repositories exist.
+7. Configure kubectl for `project-bedrock-cluster`.
+8. Deploy the AWS Load Balancer Controller using its Helm chart and EKS Pod Identity.
+9. Deploy Online Boutique using the Helm chart, external Redis connection and ECR images.
+10. Apply `k8s/ingress.yaml` and wait for the Application Load Balancer to become available.
+11. Install kube-prometheus-stack using `monitoring/kps-values.yaml`.
+12. Verify the application, monitoring stack and all 11 application pods.
 
 ## Pipeline
 
@@ -61,6 +87,8 @@ GitHub Actions provides:
 - Helm deployment to Amazon EKS.
 
 Configure the repository variable `AWS_ROLE_ARN` with the Terraform-created GitHub Actions role ARN before running the workflows.
+
+The Terraform workflow runs for Terraform changes. The deployment workflow runs for application, Helm, Kubernetes and monitoring changes, or through manual dispatch.
 
 ## Teardown
 
