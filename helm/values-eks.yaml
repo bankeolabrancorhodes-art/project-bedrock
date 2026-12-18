@@ -1,0 +1,16 @@
+images:
+  repository: "146062274632.dkr.ecr.us-east-1.amazonaws.com/project-bedrock"
+  tag: ""
+
+cartDatabase:
+  type: redis
+  connectionString: ""
+  inClusterRedis:
+    create: false
+
+frontend:
+  externalService: false
+  platform: aws
+
+loadGenerator:
+  create: true

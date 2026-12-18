@@ -1,0 +1,21 @@
+flowchart TB
+    U["Internet Users"] --> ALB["AWS Application Load Balancer"]
+    ALB --> FE["Online Boutique Frontend"]
+    subgraph VPC["AWS VPC - 10.0.0.0/16"]
+        subgraph PUB["Public Subnets - us-east-1a / 1b"]
+            ALB
+            NAT["Single NAT Gateway"]
+        end
+        subgraph PRIV["Private Subnets - us-east-1a / 1b"]
+            EKS["Amazon EKS - project-bedrock-cluster"]
+            PODS["11 Online Boutique Microservices"]
+            REDIS["Amazon ElastiCache Redis"]
+            EKS --> PODS
+            PODS --> REDIS
+        end
+        NAT --> PRIV
+    end
+    ECR["Amazon ECR - 11 Container Repositories"] --> PODS
+    SM["AWS Secrets Manager - Redis Connection"] --> PODS
+    GH["GitHub Actions - OIDC Deployment"] --> EKS
+    PROM["Prometheus and Grafana"] --> EKS

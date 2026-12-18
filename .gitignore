@@ -1,0 +1,27 @@
+# Terraform working files and state
+**/.terraform/
+**/terraform.tfstate
+**/terraform.tfstate.*
+**/emulator.tfstate
+**/emulator.tfstate.*
+**/crash.log
+**/crash.*.log
+terraform/emulator_override.tf
+
+# Secrets and local credentials
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+.aws/
+
+# Local tooling
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build artifacts
+*.tar
+*.zip
