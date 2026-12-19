@@ -1,7 +1,7 @@
 ﻿{
-  "student_id": "altsoebar0260023",
-  "full_name": "Bankeola Omoyele",
-  "aws_account_id": "146062274632",
-  "github_repo": "https://github.com/bankeolabrancorhodes-art/project-bedrock",
-  "store_url": ""
+    "student_id":  "altsoebar0260023",
+    "full_name":  "Bankeola Omoyele",
+    "aws_account_id":  "146062274632",
+    "github_repo":  "https://github.com/bankeolabrancorhodes-art/project-bedrock",
+    "store_url":  "http://k8s-onlinebo-boutique-acadca723c-2087238705.us-east-1.elb.amazonaws.com"
 }
