@@ -56,8 +56,11 @@ jobs:
 
           for service in "${services[@]}"; do
             dockerfile="source/src/$service/Dockerfile"
+            context="source/src/$service"
+
             if [ "$service" = "cartservice" ]; then
               dockerfile="source/src/cartservice/src/Dockerfile"
+              context="source/src/cartservice/src"
             fi
 
             docker buildx build \
@@ -65,7 +68,7 @@ jobs:
               --file "$dockerfile" \
               --tag "$ECR_PREFIX/$service:$TAG" \
               --push \
-              "source/src/$service"
+              "$context"
           done
 
           echo "IMAGE_TAG=$TAG" >> "$GITHUB_ENV"
