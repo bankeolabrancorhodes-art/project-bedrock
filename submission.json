@@ -1,9 +1,7 @@
-{
+﻿{
   "student_id": "altsoebar0260023",
-  "project": "Project Bedrock",
-  "region": "us-east-1",
-  "repository": "https://github.com/bankeolabrancorhodes-art/project-bedrock",
-  "source_repository": "https://github.com/GoogleCloudPlatform/microservices-demo",
-  "source_tag": "v0.10.7",
-  "source_commit": "5b608cb1dfe317d05e4f1bb8c99b7618452fde87"
+  "full_name": "Bankeola Omoyele",
+  "aws_account_id": "146062274632",
+  "github_repo": "https://github.com/bankeolabrancorhodes-art/project-bedrock",
+  "store_url": ""
 }
